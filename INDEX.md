@@ -7,9 +7,6 @@
 مانیتورینگ حرفه‌ای تطبیق یافته و کاملاً به‌روزرسانی شده است.
 
 ---
-🎵 Built with ❤️ by the Music School Team | Powered by Java 21, Spring Boot, Vaadin, Docker, CockroachDB
-آخرین به‌روزرسانی: مهر ۱۴۰۴
----
 
 ## مثال‌های پیشرفته تست/DevOps
 
