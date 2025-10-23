@@ -1,3 +1,16 @@
+---
+![Music School Logo](https://your-domain.com/logo.png)
+# Music School Management System Documentation
+---
+
+## 📌 خلاصه فنی و امنیتی
+
+- سیاست امنیتی API مبتنی بر Spring Security است (Basic Auth, Role-based Access)؛ فعلاً در Docker غیرفعال و برنامه برای
+  فعال‌سازی دوباره است.
+- برای کشینگ و Rate Limiting، Redis backend مورد استفاده قرار می‌گیرد.
+- ایمیل خروجی در محیط‌های توسعه و تست، به Mock Email Server ارسال و ذخیره می‌شود (پورت ۱۰۲۵، دسترسی در پورت ۳۰۰۰).
+- Flyway مسئول مدیریت همه نسخه‌های دیتابیس است تا اپلیکیشن همیشه هماهنگ با اسکیما اجرا شود.
+
 # 📚 API Documentation
 
 ## Overview
@@ -623,4 +636,51 @@ ResponseEntity<Student[]> response = restTemplate.exchange(
     Student[].class
 );
 Student[] students = response.getBody();
+```
+
+---
+🎵 Built with ❤️ by the Music School Team | Powered by Java 21, Spring Boot, Vaadin, Docker, CockroachDB
+آخرین به‌روزرسانی: مهر ۱۴۰۴
+---
+
+## تحلیل فنی APIها بر اساس ابزارهای پروژه
+
+### Redis
+
+- APIهای پرتکرار (مثلاً جست‌وجوی دانش‌آموزان یا لیست دوره‌ها) خروجی را داخل Redis کش می‌کنند:
+
+```java
+List<Course> cachedCourses = redisTemplate.opsForValue().get("courses:all");
+if(cachedCourses !=null)return cachedCourses;
+```
+
+- پیاده‌سازی rate-limiting برای جلوگیری از سوء استفاده توسط قابلیت Redis (شمارش درخواست کاربر بر اساس IP یا session).
+
+### Flyway
+
+- هر تغییر API که وابسته به ساختار جداول است (مثلاً افزودن فیلد جدید) صرفاً بعد از اعمال migration با Flyway معتبر است.
+  قبل از اجرا، وضعیت دیتابیس با API health چک می‌شود:
+
+```bash
+curl http://localhost:8080/music-school/actuator/health
+```
+
+### Security (Auth)
+
+- کنترل دسترسی endpoint ها طبق نقش کاربر، مثلاً:
+
+```java
+@PostMapping("/api/courses")
+@PreAuthorize("hasRole('ADMIN') or hasRole('INSTRUCTOR')")
+public ...
+```
+
+### Mock Email Server
+
+- هر endpoint ارسال ایمیل (مثلاً forgot-password یا اطلاع‌رسانی پرداخت)، عملاً به جای ارسال واقعی، تستی شده و خروجی روی
+  وب اینترفیس mock-email دیده می‌شود.
+  مثال تست:
+
+```bash
+curl -X POST http://localhost:8080/music-school/api/email/test
 ```

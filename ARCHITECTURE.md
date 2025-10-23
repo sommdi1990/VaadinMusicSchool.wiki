@@ -1,236 +1,155 @@
-# 🏗️ Architecture Documentation
+---
+![Music School Logo](https://your-domain.com/logo.png)
+# Music School Management System Documentation
+---
 
-## System Overview
+🎵 Built with ❤️ by the Music School Team | Powered by Java 21, Spring Boot, Vaadin, Docker, CockroachDB
+آخرین به‌روزرسانی: مهر ۱۴۰۴
+---
 
-The Music School Management System is built using a modern, layered architecture that separates concerns and promotes maintainability, scalability, and testability.
+## تحلیل عمیق ابزارها و معماری
 
-## Architecture Layers
+### 🟢 Redis: کشینگ، سشن و ارتباط با داده‌های فرار
 
-### 1. Presentation Layer (Vaadin UI)
-- **Components**: Views, Layouts, Forms, Grids
-- **Responsibilities**: User interface, user interactions, data presentation
-- **Technologies**: Vaadin 24.9.3, Java 21, CSS
+**کاربرد در این پروژه:**
 
-### 2. Business Logic Layer (Services)
-- **Components**: Service classes, Business logic, Validation
-- **Responsibilities**: Business rules, data processing, orchestration
-- **Technologies**: Spring Boot, Java 21
+- کاهش بار دیتابیس با کش موقت داده‌های پرتکرار مثل لیست دانش‌آموزان و نتایج جستجو.
+- سشن استور مرکزی برای مدیریت session کاربران در محیط‌های scale (وقتی چند اپلیکیشن بالا باشد).
+- راه‌اندازی کامل اتوماتیک در Docker و تست با مقادیر پیش‌فرض (localhost یا redis) با رمز عبور دلخواه.
 
-### 3. Data Access Layer (Repositories)
-- **Components**: Repository interfaces, JPA entities
-- **Responsibilities**: Data persistence, database operations
-- **Technologies**: Spring Data JPA, Hibernate
+**پیکربندی واقعی:**
+تیکه مرتبط در application-docker.yml:
 
-### 4. Database Layer (CockroachDB)
-- **Components**: Tables, Indexes, Constraints
-- **Responsibilities**: Data storage, ACID compliance, scalability
-- **Technologies**: CockroachDB, PostgreSQL-compatible
-
-## Component Diagram
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Music School Management System            │
-├─────────────────────────────────────────────────────────────┤
-│  Presentation Layer (Vaadin)                               │
-│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐          │
-│  │ Dashboard   │ │ Students    │ │ Courses     │          │
-│  │ View        │ │ View        │ │ View        │          │
-│  └─────────────┘ └─────────────┘ └─────────────┘          │
-├─────────────────────────────────────────────────────────────┤
-│  Business Logic Layer (Services)                           │
-│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐          │
-│  │ Student     │ │ Course      │ │ Enrollment │          │
-│  │ Service     │ │ Service      │ │ Service     │          │
-│  └─────────────┘ └─────────────┘ └─────────────┘          │
-├─────────────────────────────────────────────────────────────┤
-│  Data Access Layer (Repositories)                          │
-│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐          │
-│  │ Student     │ │ Course      │ │ Enrollment │          │
-│  │ Repository  │ │ Repository  │ │ Repository  │          │
-│  └─────────────┘ └─────────────┘ └─────────────┘          │
-├─────────────────────────────────────────────────────────────┤
-│  Database Layer (CockroachDB)                              │
-│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐          │
-│  │ Students    │ │ Courses     │ │ Enrollments │          │
-│  │ Table       │ │ Table       │ │ Table       │          │
-│  └─────────────┘ └─────────────┘ └─────────────┘          │
-└─────────────────────────────────────────────────────────────┘
+```yaml
+spring:
+  data:
+    redis:
+      host: redis
+      port: 6379
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
 ```
 
-## Data Flow
+**مثال عملی:**
+کد زیر نمونه استفاده از RedisTemplate در یک Service برای کش لیست دانش‌آموزان است:
 
-### 1. User Interaction Flow
-```
-User → Vaadin UI → Service Layer → Repository Layer → Database
-     ←           ←                ←                 ←
-```
-
-### 2. Data Processing Flow
-```
-Database → Repository → Service → UI Component → User
-        ←           ←         ←              ←
-```
-
-## Key Design Patterns
-
-### 1. MVC (Model-View-Controller)
-- **Model**: JPA Entities (Student, Course, etc.)
-- **View**: Vaadin UI Components
-- **Controller**: Service Layer
-
-### 2. Repository Pattern
-- Abstracts data access logic
-- Provides a uniform interface for data operations
-- Enables easy testing and mocking
-
-### 3. Service Layer Pattern
-- Encapsulates business logic
-- Provides transaction boundaries
-- Coordinates between repositories
-
-### 4. Dependency Injection
-- Spring's IoC container manages dependencies
-- Promotes loose coupling
-- Enables easy testing and configuration
-
-## Database Design
-
-### Entity Relationships
-```
-Student (1) ←→ (N) Enrollment (N) ←→ (1) Course
-                    ↓
-              Instructor (1) ←→ (N) Course
+```java
+@Autowired RedisTemplate<String, List<Student>> redisTemplate;
+public List<Student> getCachedStudents() {
+  List<Student> students = redisTemplate.opsForValue().get("students:list");
+  if (students != null) return students;
+  students = studentRepository.findAll();
+  redisTemplate.opsForValue().set("students:list", students, 10, TimeUnit.MINUTES);
+  return students;
+}
 ```
 
-### Key Constraints
-- Students can enroll in multiple courses
-- Instructors can teach multiple courses
-- Each enrollment is unique per student-course pair
-- Audit fields track creation and modification times
+---
 
-## Security Architecture
+### 🟡 Flyway: مدیریت و مهاجرت دیتابیس
 
-### Authentication
-- Basic authentication with configurable credentials
-- Session-based authentication
-- Automatic session timeout
+**کاربرد در پروژه:**
 
-### Authorization
-- Role-based access control
-- Method-level security
-- UI component access control
+- تضمین نسخه‌بندی و صحت اسکیمای CockroachDB روی همه محیط‌ها
+- مستقل از اپلیکیشن، به عنوان یک سرویس dockerized اجرایی
 
-### Data Protection
-- Input validation and sanitization
-- SQL injection prevention
-- XSS protection
+**ساختار اسکریپت:**
+تمامی migrationها مثل ایجاد جدول و اصلاحات در `src/main/resources/db/migration/` قرار دارند:
 
-## Monitoring Architecture
+```sh
+# اجرای دستی مهاجرت Flyway (اگر نیاز به Script جدا باشد)
+docker-compose run vaadin_flyway_1
+```
 
-### Metrics Collection
-- Micrometer for application metrics
-- Prometheus for metrics collection
-- Grafana for visualization
+**مثال فایل مهاجرت:**
 
-### Health Checks
-- Application health endpoint
-- Database connectivity checks
-- Custom health indicators
+```sql
+CREATE TABLE IF NOT EXISTS students (
+  id SERIAL PRIMARY KEY,
+  first_name VARCHAR(50) NOT NULL,
+  last_name VARCHAR(50) NOT NULL,
+  email VARCHAR(100),
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+```
 
-## Deployment Architecture
+---
 
-### Container Strategy
-- Multi-stage Docker builds
-- Optimized runtime images
-- Health checks and resource limits
+### 🔵 Security: امنیت چند‌لایه و سشن
 
-### Service Discovery
-- Docker Compose for local development
-- Service networking
-- Port mapping and exposure
+**کاربرد در پروژه:**
 
-## Performance Considerations
+- Spring Security برای بررسی احراز هویت و کنترل نقش (در حالت dev ممکن است موقت غیرفعال باشد، اما در prod و تمامی
+  محیط‌های اصلی فعال است)
+- ادغام با لایه UI Vaadin (Route-based restriction)
+- جلوگیری از حملات CSRF و XSS
 
-### Database Optimization
-- Connection pooling with HikariCP
-- Lazy loading for associations
-- Query optimization
+**پیکربندی:**
+PublicSecurityConfig و VaadinSecurityConfig، هر دو بخش‌هایی از نحوه اعمال دسترسی را نشان می‌دهند. مثال:
 
-### Application Optimization
-- Pagination for large datasets
-- Caching for frequently accessed data
-- Asynchronous processing where appropriate
+```java
+@Configuration
+@EnableWebSecurity
+public class PublicSecurityConfig {
+ @Bean
+ public SecurityFilterChain publicFilterChain(HttpSecurity http) throws Exception {
+   http
+    .authorizeHttpRequests(authz -> authz.anyRequest().permitAll())
+    .csrf(csrf -> csrf.disable()); // فقط برای صفحه عمومی
+   return http.build();
+ }
+}
+```
 
-### UI Optimization
-- Lazy loading of UI components
-- Efficient data binding
-- Minimal server round-trips
+**مثال عملی:**
 
-## Scalability Considerations
+```java
+// برای محدود کردن دسترسی ویو فقط برای admin
+@Route("/admin")
+@Secured("ROLE_ADMIN")
+public class AdminDashboard extends VerticalLayout { ... }
+```
 
-### Horizontal Scaling
-- Stateless application design
-- Database connection pooling
-- Load balancer compatibility
+---
 
-### Vertical Scaling
-- JVM tuning for container environments
-- Memory management
-- CPU optimization
+### 🟠 Mock Email Server: ماک ایمیل هوشمند
 
-## Testing Strategy
+**کاربرد:**
 
-### Unit Testing
-- Service layer testing
-- Repository testing
-- Utility class testing
+- جایگزین سرور ایمیل واقعی در توسعه و تست.
+- مشاهده، پاک‌کردن و مدیریت آسان ایمیل‌ها.
 
-### Integration Testing
-- Database integration tests
-- API endpoint testing
-- End-to-end workflow testing
+**مثال عملی:** ارسال ایمیل تستی از سرویس جاوا
 
-### Performance Testing
-- Load testing with realistic data
-- Stress testing for peak loads
-- Memory leak detection
+```java
+@Autowired JavaMailSender mailSender;
+public void sendTestMail() {
+  SimpleMailMessage msg = new SimpleMailMessage();
+  msg.setTo("test@user.com");
+  msg.setSubject("تست ایمیل");
+  msg.setText("پیام تستی...");
+  mailSender.send(msg);
+  // خروجی این ایمیل در محیط mock-email-server نمایش داده می‌شود.
+}
+```
 
-## Error Handling
+**برنامه کاربردی:**
+در محیط docker (یا تست)، برنامه شما ایمیل را نمی‌فرستد بلکه خروجی به صورت زنده (پورت 3000) دیده می‌شود.
+---
 
-### Exception Hierarchy
-- Custom business exceptions
-- Global exception handlers
-- User-friendly error messages
+### 🟣 معماری روتینگ و لایه‌بندی View
 
-### Logging Strategy
-- Structured logging with SLF4J
-- Log levels for different environments
-- Centralized log aggregation
+- Vaadin Route/Navigation برای تعامل کامپوننت محور با secure routeها و history management استفاده می‌شود.
+- Service‌های هر لایه (مثلاً StudentService) چندین Repository (JPA یا Redis) را مصرف می‌کند و خروجی به UI تزریق می‌شود.
 
-## Configuration Management
+**مثال عملی:**
 
-### Environment-Specific Configuration
-- Development configuration
-- Production configuration
-- Docker-specific settings
+```java
+// صفحه داشبورد فقط برای استادان فعال (Active Instructor)
+@Route("/instructor-dashboard")
+@Secured("ROLE_INSTRUCTOR")
+public class InstructorDashboard extends VerticalLayout {}
+```
 
-### External Configuration
-- Environment variables
-- External configuration files
-- Database configuration
-
-## Future Enhancements
-
-### Planned Improvements
-- Microservices architecture
-- Event-driven architecture
-- Advanced caching strategies
-- Real-time notifications
-- Mobile application support
-
-### Technology Upgrades
-- Latest Spring Boot versions
-- Vaadin framework updates
-- Database optimization
-- Monitoring enhancements
+---

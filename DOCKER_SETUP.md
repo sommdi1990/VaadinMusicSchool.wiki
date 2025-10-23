@@ -1,3 +1,24 @@
+---
+![Music School Logo](https://your-domain.com/logo.png)
+# Music School Management System Documentation
+---
+
+🎵 Built with ❤️ by the Music School Team | Powered by Java 21, Spring Boot, Vaadin, Docker, CockroachDB
+آخرین به‌روزرسانی: مهر ۱۴۰۴
+---
+
+### 🟢 مروری بر نقش سرویس‌های کلیدی در Docker
+
+- **ردیس (Redis):** نقش cache و session store دارد. تضمین سرعت بالا در ذخیره موقت داده‌ها و احراز هویت کاربران.
+- **Flyway:** انجام مهاجرت دیتابیس، اجرای اتوماتیک تمامی اسکریپت‌ها و جلوگیری از عدم سازگاری اسکیما.
+- **ماک ایمیل سرور:** برای محیط تست و توسعه تمام ایمیل‌های ارسالی را جمع‌آوری و از طریق صفحه وب مدیریتی نمایش می‌دهد،
+  بدون ارسال واقعی به گیرنده.
+
+### 📦 نکته فنی
+
+- تنظیم همه سرویس‌های بالا در docker-compose و application-docker.yml انجام شده و می‌توان با تغییر متغیرهای محیطی،
+  رفتارشان را کنترل کرد.
+
 # Docker Setup and Database Migration Guide
 
 This document describes the complete process of setting up the Music School Management System on Docker with CockroachDB
@@ -346,3 +367,35 @@ The setup includes comprehensive monitoring:
 
 This setup provides a robust foundation for the Music School Management System with proper database migrations,
 monitoring, and containerization.
+
+## توضیح فنی اجرای Docker Compose و نقش سرویس‌های کلیدی
+
+### سرویس Redis:
+
+- راه‌اندازی دائم و مستقل روی نتورک docker با اتصال مستقیم به app و استفاده به عنوان session-caching store.
+- مثال پیکربندی:
+
+```yaml
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+```
+
+### سرویس Flyway:
+
+- بصورت جداگانه اجرا شده و تضمین می‌کند همیشه دیتابیس بروزرسانی شده قبل از start app باشد.
+- مثال تست run:
+
+```bash
+docker-compose run vaadin_flyway_1
+```
+
+### سرویس Mock Email Server:
+
+- دسترسی آسان روی پورت 3000، تست SMTP از طریق پورت 1025 برای توسعه frontend یا backend.
+- مثال تست ارسال ایمیل از ترمینال:
+
+```bash
+echo "Subject: Test\n\nBody" | sendmail -S localhost:1025 test@fake.com
+```

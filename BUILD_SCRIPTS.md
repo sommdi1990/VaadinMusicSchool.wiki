@@ -1,3 +1,17 @@
+---
+![Music School Logo](https://your-domain.com/logo.png)
+# Music School Management System Documentation
+---
+
+🎵 Built with ❤️ by the Music School Team | Powered by Java 21, Spring Boot, Vaadin, Docker, CockroachDB
+آخرین به‌روزرسانی: مهر ۱۴۰۴
+---
+
+## نکته‌های فنی:
+
+- اجرای اسکریپت‌ها در Docker (یا مستقیماً) باعث اجرای خودکار flyway و تنظیم cach/session با Redis خواهد شد.
+- در تست‌های خودکار (unit/integration)، ماک ایمیل سرور جایگزین ارسال واقعی ایمیل است و در لاگ قابل مشاهده است.
+
 # 🛠️ Build Scripts Documentation
 
 ## Overview
@@ -320,3 +334,41 @@ For issues with build scripts:
 - Docker integration
 - Colored output and error handling
 - Comprehensive documentation
+
+## توضیحات فنی پیشرفته درباره Build
+
+### Redis:
+
+- قبل از اجرای تست یا build نهایی با دستور redis-cli flushall حافظه cache پاک و مطمئن می‌شود تست‌ها خروجی cache نشده
+  دریافت می‌کنند:
+
+```bash
+redis-cli -h redis -p 6379 flushall
+```
+
+### Flyway:
+
+- اسکریپت build.sh بصورت خودکار مهاجرت دیتابیس را اجرا می‌کند:
+
+```bash
+docker-compose up vaadin_flyway_1
+```
+
+### Mock Email Server:
+
+- برای هر اجرای تست، سرویس ایمیل ماک بطور کامل log همه ایمیل‌ها را purge می‌کند:
+
+```bash
+curl -X DELETE http://mock-email-server:3000/api/emails
+```
+
+### نمونه pipeline CI:
+
+```yaml
+  script:
+    - ./build.sh
+    - redis-cli flushall
+    - curl -X DELETE http://mock-email-server:3000/api/emails
+    - docker-compose run vaadin_flyway_1
+    - ./scripts/start.sh
+```

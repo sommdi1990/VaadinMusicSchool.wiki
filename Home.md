@@ -1,3 +1,15 @@
+---
+![Music School Logo](https://your-domain.com/logo.png)
+# Music School Management System Documentation
+---
+
+## 🎉 خوش‌آمدید
+
+به مستندات سامانه مدیریت آموزشگاه موسیقی خوش آمدید. این سامانه با معماری مدرن (Spring Boot, Vaadin, Docker,
+CockroachDB)، قابلیت اتصال پیشرفته به ردیس (کش و session)، مهاجرت دیتابیس با Flyway، سامانه ایمیل ماک توسعه و مانیتورینگ
+سطح بالا پیاده‌سازی شده است. امنیت کاربران و داده‌ها مبتنی بر سیاست‌های Spring Security و کنترل نقش و session است (در
+محیط Docker به طور پیش‌فرض غیرفعال اما برای تولید فعال می‌گردد).
+
 # 📚 Documentation Index
 
 Welcome to the Music School Management System documentation! This index will help you find the information you need quickly.
@@ -186,6 +198,15 @@ Welcome to the Music School Management System documentation! This index will hel
 
 ---
 
-**🎵 Welcome to the Music School Management System documentation!**
+🎵 Built with ❤️ by the Music School Team | Powered by Java 21, Spring Boot, Vaadin, Docker, CockroachDB
+آخرین به‌روزرسانی: مهر ۱۴۰۴
+---
 
-*This documentation is designed to help you get the most out of the system, whether you're a developer, DevOps engineer, or business user.*
+## جدول مقایسه فنی ابزارهای اصلی در پروژه
+
+| ابزار      | نحوه استفاده در این پروژه          | تفاوت با پروژه معمول جاوا/اسپرینگ                                        |
+|------------|------------------------------------|--------------------------------------------------------------------------|
+| Redis      | کش دیتا، سشن، rate-limiting        | پروژه‌های عادی بیشتر با حافظه JVM؛ تضمین scale فقط با Redis              |
+| Flyway     | مدیریت نسخه و upgrade دیتابیس      | پروژه‌های عادی schema را روی کد مدیریت می‌کنند؛ خطر تصادف کمتر با Flyway |
+| Mock Email | تست و مشاهده ایمیل‌های واقعی خروجی | در معمول، ایمیل یا send نمی‌شود یا به صندوق اصلی می‌رود                  |
+| Security   | نقش‌بندی دقیق route و view و API   | پروژه‌های عادی معمولاً role-based ساده یا سطحی دارند                     |

@@ -1,3 +1,16 @@
+---
+![Music School Logo](https://your-domain.com/logo.png)
+# Music School Management System Documentation
+---
+
+## نکات کلیدی فنی و تخصصی (فارسی)
+
+- روتینگ صفحات، هدایت کاربر و کنترل امنیت توسط Vaadin و Spring Security انجام می‌شود (در محیط docker ممکن است امنیت
+  غیرفعال باشد).
+- کشینگ داده‌ها و مدیریت session‌ها مبتنی بر Redis است و تنظیمات در application-docker.yml انجام شده است.
+- مهاجرت دیتابیس صرفاً تحت مدیریت Flyway انجام می‌شود و هر بار به‌روزرسانی اپلیکیشن مهاجرت اجرا می‌گردد.
+- ایمیل‌های outgoing از طریق Mock Email Server پردازش شده و نشانی مدیریتی در مستندات آمده است.
+
 # 🚀 Deployment Guide
 
 ## Overview
@@ -565,3 +578,41 @@ resources:
     memory: "2Gi"
     cpu: "1000m"
 ```
+
+## نکات DevOps و فرآیند Roll-out
+
+### Redis
+
+- پس از deploy کانتینر redis، اپلیکیشن بصورت خودکار چک می‌کند که اتصال به redis برقرار باشد. برای healthcheck:
+
+```bash
+docker exec redis redis-cli ping # خروجی باید PONG باشد
+```
+
+### Flyway
+
+- فقط درصورت سبز بودن تست‌های مهاجرت، app مجاز به بالا آمدن است. استفاده حرفه‌ای:
+
+```bash
+docker-compose run vaadin_flyway_1
+```
+
+یا healthcheck سفارشی:
+
+```bash
+curl -f http://musicschool-app:8080/music-school/actuator/health
+```
+
+### Mock Email Server
+
+- در محیط production این سرویس فعال نیست اما در staging/test همه ایمیل‌ها نگهداری و مانیتور می‌شوند؛ برای پاک‌سازی batch
+  تست‌ها:
+
+```bash
+curl -X DELETE http://mock-email-server:3000/api/emails
+```
+
+---
+🎵 Built with ❤️ by the Music School Team | Powered by Java 21, Spring Boot, Vaadin, Docker, CockroachDB
+آخرین به‌روزرسانی: مهر ۱۴۰۴
+---

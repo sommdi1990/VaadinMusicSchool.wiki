@@ -1,3 +1,15 @@
+---
+![Music School Logo](https://your-domain.com/logo.png)
+# Music School Management System Documentation
+---
+
+## نکات کلیدی بوت‌استرپ
+
+- با اجرای quick-build.sh یا build.sh تمام سرویس‌های وابسته شامل ردیس، پایگاه داده با مهاجرت Flyway و ماک ایمیل سرور
+  راه‌اندازی خواهند شد.
+- Redis برای کش و session، Flyway برای اعمال نسخه اسکیما دیتابیس و Mock Email Server برای بررسی ایمیل‌های خروجی در محیط
+  تست فعال می‌شوند.
+
 # 🚀 Quick Start Guide
 
 ## Get Started in 5 Minutes
@@ -291,5 +303,22 @@ You should now have:
 5. **Create an Issue**: If you're still stuck, create a GitHub issue
 
 ---
+🎵 Built with ❤️ by the Music School Team | Powered by Java 21, Spring Boot, Vaadin, Docker, CockroachDB
+آخرین به‌روزرسانی: مهر ۱۴۰۴
+---
 
-**🎵 Happy coding with the Music School Management System!**
+## مثال کاربردی برای چک‌لیست سریع راه‌اندازی (Advanced Quick Checklist)
+
+```bash
+# شروع همه سرویس‌ها
+./build.sh && docker-compose up -d
+# کنترل سلامت اصلی
+curl http://localhost:8080/music-school/actuator/health
+# کنترل اتصال Redis
+redis-cli -h redis -p 6379 ping
+# کنترل مهاجرت Flyway (یا با health app)
+docker-compose run vaadin_flyway_1
+# تست ایمیل ماک
+curl -X POST http://localhost:8080/music-school/api/email/test
+# بررسی ایمیل در mock-email-server (برو به http://localhost:3000)
+```
