@@ -198,10 +198,6 @@ Welcome to the Music School Management System documentation! This index will hel
 
 ---
 
-🎵 Built with ❤️ by the Music School Team | Powered by Java 21, Spring Boot, Vaadin, Docker, CockroachDB
-آخرین به‌روزرسانی: مهر ۱۴۰۴
----
-
 ## جدول مقایسه فنی ابزارهای اصلی در پروژه
 
 | ابزار      | نحوه استفاده در این پروژه          | تفاوت با پروژه معمول جاوا/اسپرینگ                                        |
