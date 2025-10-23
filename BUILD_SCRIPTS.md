@@ -3,10 +3,6 @@
 # Music School Management System Documentation
 ---
 
-🎵 Built with ❤️ by the Music School Team | Powered by Java 21, Spring Boot, Vaadin, Docker, CockroachDB
-آخرین به‌روزرسانی: مهر ۱۴۰۴
----
-
 ## نکته‌های فنی:
 
 - اجرای اسکریپت‌ها در Docker (یا مستقیماً) باعث اجرای خودکار flyway و تنظیم cach/session با Redis خواهد شد.
