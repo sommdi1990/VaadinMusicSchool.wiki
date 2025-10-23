@@ -9,6 +9,20 @@ Welcome to the Music School Management System documentation! This index will hel
 - **[README.md](../README.md)**: Main project documentation
 - **[PROJECT_SUMMARY.md](../PROJECT_SUMMARY.md)**: Comprehensive project overview
 
+### 🔐 Default Credentials
+
+- **Admin**: `admin` / `admin@musicschool.com` / `admin123`
+- **Instructor**: `instructor1` / `instructor1@musicschool.com` / `admin123`
+- **Student**: `student1` / `student1@musicschool.com` / `admin123`
+
+### 🌐 Access URLs
+
+- **Application**: http://localhost:8080/music-school/
+- **Database Admin**: http://localhost:8081
+- **Grafana**: http://localhost:3000 (admin/admin)
+- **Prometheus**: http://localhost:9090
+- **Mock Email Server**: http://localhost:3001
+
 ### Build & Development
 - **[BUILD_SCRIPTS.md](BUILD_SCRIPTS.md)**: Detailed build scripts documentation
 - **[DEPLOYMENT.md](DEPLOYMENT.md)**: Complete deployment guide
