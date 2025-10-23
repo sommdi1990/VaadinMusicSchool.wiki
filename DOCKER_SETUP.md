@@ -3,10 +3,6 @@
 # Music School Management System Documentation
 ---
 
-🎵 Built with ❤️ by the Music School Team | Powered by Java 21, Spring Boot, Vaadin, Docker, CockroachDB
-آخرین به‌روزرسانی: مهر ۱۴۰۴
----
-
 ### 🟢 مروری بر نقش سرویس‌های کلیدی در Docker
 
 - **ردیس (Redis):** نقش cache و session store دارد. تضمین سرعت بالا در ذخیره موقت داده‌ها و احراز هویت کاربران.
