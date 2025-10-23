@@ -303,9 +303,6 @@ You should now have:
 5. **Create an Issue**: If you're still stuck, create a GitHub issue
 
 ---
-🎵 Built with ❤️ by the Music School Team | Powered by Java 21, Spring Boot, Vaadin, Docker, CockroachDB
-آخرین به‌روزرسانی: مهر ۱۴۰۴
----
 
 ## مثال کاربردی برای چک‌لیست سریع راه‌اندازی (Advanced Quick Checklist)
 
