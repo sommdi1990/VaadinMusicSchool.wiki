@@ -395,3 +395,95 @@ docker-compose run vaadin_flyway_1
 ```bash
 echo "Subject: Test\n\nBody" | sendmail -S localhost:1025 test@fake.com
 ```
+
+---
+
+# 🧹 پاکسازی کش داکر و آزادسازی فضا
+
+در طول توسعه یا استفاده مکرر از داکر، کش، ایمیج‌ها و منابعی جمع می‌شوند که ممکن است فضای زیادی اشغال کنند یا باعث کندی
+Build شوند. برای پاکسازی و مدیریت این منابع از دستورات زیر استفاده کنید:
+
+### ۱. پاکسازی کش Build
+
+```bash
+docker builder prune
+```
+
+برای حذف اتوماتیک و بدون سوال:
+
+```bash
+docker builder prune -f
+```
+
+---
+
+### ۲. پاکسازی منابع غیرضروری
+
+پاکسازی همه‌ی imageهای غیرضروری، کانتینرهای متوقف‌شده، نت‌ورک‌ها و کش‌های قدیمی:
+
+```bash
+docker system prune
+```
+
+برای حذف کامل (شامل volumeها و تمام imageهای بدون استفاده):
+
+```bash
+docker system prune -a --volumes
+```
+
+**هشدار:** این دستور ممکن است داده‌ی مهم ذخیره‌شده در volumeها را پاک کند. فقط در صورت اطمینان استفاده کنید.
+
+---
+
+### ۳. پاک کردن فقط imageهای بی‌استفاده
+
+```bash
+docker image prune
+```
+
+یا:
+
+```bash
+docker image prune -a
+```
+
+---
+
+### ۴. حذف کانتینرهای متوقف‌شده
+
+```bash
+docker container prune
+```
+
+---
+
+### ۵. حذف volumeهای بی‌استفاده
+
+```bash
+docker volume prune
+```
+
+---
+
+## نکات مهم برای پاکسازی
+
+- قبل از اجرای دستورات `system prune` یا `volume prune` مطمئن شوید که دیتا و ایمیج مهمی که نیاز دارید باقی بماند.
+- با پاکسازی دوره‌ای این منابع می‌توانید فضای دیسک را آزاد و سرعت Build را افزایش دهید.
+- برای مشاهده حجم اشغال‌شده:
+
+```bash
+docker system df
+```
+
+---
+
+### 📝 English Summary
+
+**To clear Docker cache and free disk space, use:**
+
+- `docker builder prune` *(build cache)*
+- `docker system prune -a --volumes` *(everything unnecessary, use with caution!)*
+- `docker system df` *(to see disk usage)*
+
+Always check which data you need before pruning volumes or images.
+See [Docker Prune Docs](https://docs.docker.com/config/pruning/) for details.
